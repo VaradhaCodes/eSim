@@ -333,14 +333,34 @@ class StepTab(QtWidgets.QFrame):
         row.addWidget(self.name, 0, _Align.AlignVCenter)
         row.addStretch(1)
         outer.addLayout(row, 1)
-        self.bar = QtWidgets.QProgressBar()
+        slot = QtWidgets.QWidget()             # keeps the row's height
+        slot.setObjectName('dlBarSlot')
+        outer.addWidget(slot)
+        # One bar along the bottom edge draws both lines: full for the
+        # chosen step, filling up for a running one.  Drawn by the same
+        # widget, the two are always at the same height.
+        self.bar = QtWidgets.QProgressBar(self)
         self.bar.setObjectName('dlBar')
         self.bar.setTextVisible(False)
-        policy = self.bar.sizePolicy()
-        policy.setRetainSizeWhenHidden(True)   # no jump when it appears
-        self.bar.setSizePolicy(policy)
         self.bar.setVisible(False)
-        outer.addWidget(self.bar)
+        self._chosen = self._running = False
+
+    def _place_bar(self) -> None:
+        line = self.height() - self.contentsRect().bottom() - 1
+        line = max(line, 2)
+        self.bar.setGeometry(0, self.height() - line, self.width(), line)
+        self.bar.raise_()
+
+    def _show_bar(self) -> None:
+        if self._chosen and not self._running:
+            self.bar.setRange(0, 1)
+            self.bar.setValue(1)
+        self._place_bar()
+        self.bar.setVisible(self._chosen or self._running)
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._place_bar()
 
     def set_state(self, state: str, detail: str = '') -> None:
         """``state`` is a key of ``_STATES``; the tooltip names it, so
@@ -359,10 +379,13 @@ class StepTab(QtWidgets.QFrame):
         # The name's colour depends on the tab's state: polish it too.
         self.name.style().unpolish(self.name)
         self.name.style().polish(self.name)
+        self._chosen = selected
+        self._show_bar()
 
     def set_running(self, running: bool) -> None:
+        self._running = running
         self.bar.setRange(0, 0)
-        self.bar.setVisible(running)
+        self._show_bar()
 
     def set_progress(self, done: int, total: int) -> None:
         self.bar.setRange(0, max(1, total))
