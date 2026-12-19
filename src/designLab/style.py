@@ -239,14 +239,14 @@ def stylesheet(theme: Dict[str, str]) -> str:
     QFrame#dlStep { background: transparent; border: none;
         border-bottom: 2px solid transparent; }
     QFrame#dlStep:hover { background: %(wash)s; }
-    QFrame#dlStep[selected="true"] {
-        border-bottom: 2px solid %(data)s; }
     QFrame#dlStep QLabel { background: transparent; }
     QLabel#dlStepName { font-size: 13px; font-weight: 500;
         color: %(quiet)s; }
     QFrame#dlStep[selected="true"] QLabel#dlStepName { color: %(text)s;
         font-weight: 600; }
     QLabel#dlStepName:disabled { color: %(faint)s; }
+    QWidget#dlBarSlot { background: transparent;
+        min-height: 2px; max-height: 2px; }
     QProgressBar#dlBar { background: transparent; border: none;
         min-height: 2px; max-height: 2px; }
     QProgressBar#dlBar::chunk { background: %(data)s; }
