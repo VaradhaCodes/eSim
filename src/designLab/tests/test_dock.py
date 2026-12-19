@@ -591,6 +591,18 @@ def test_the_builds_are_drawn_against_the_goal_chosen_in_the_list(
     assert figure.axes[0].get_xlabel() == "Corner (dB)"
 
 
+def test_a_goal_every_build_meets_alike_gives_way_in_the_histogram():
+    import numpy as np
+    from designLab.dock import _goal_with_spread
+    values = np.array([[-24.0, 0.0], [-18.0, 0.0], [-21.0, 0.0],
+                       [np.nan, 0.0]])
+    known = np.array([True, True, True, False])
+    assert _goal_with_spread(values, known, 0) == 0   # it varies: kept
+    assert _goal_with_spread(values, known, 1) == 0   # one bar: the other
+    flat = np.zeros((3, 2))
+    assert _goal_with_spread(flat, known[:3], 1) == 1  # nothing varies
+
+
 def test_a_fix_that_cannot_start_leaves_everything_as_it_was(
         ngspice, panel):
     panel._add_goal(dict(_CORNER))

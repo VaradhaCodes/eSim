@@ -18,7 +18,7 @@
   "specs": [
     {"name": "Hum removed", "kind": "band_max_db", "low": 49.5, "high": 50.5, "comparison": "<=", "limit": -20.0, "scale": 1.0},
     {"name": "Heartbeat kept", "kind": "band_min_db", "low": 0.5, "high": 40.0, "comparison": ">=", "limit": -3.0, "scale": 1.0},
-    {"name": "No peaking", "kind": "band_max_db", "low": 0.5, "high": 40.0, "comparison": "<=", "limit": 3.0, "scale": 1.0}
+    {"name": "No peaking (don't make anything louder)", "kind": "band_max_db", "low": 0.5, "high": 40.0, "comparison": "<=", "limit": 3.0, "scale": 1.0}
   ],
   "seed": 0
 }
