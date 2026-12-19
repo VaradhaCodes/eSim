@@ -117,6 +117,28 @@ def _set(widget: QtWidgets.QWidget, name: str, value: str) -> None:
     widget.style().polish(widget)
 
 
+def _goal_with_spread(values: np.ndarray, known: np.ndarray, goal: int,
+                      least: float = 0.05) -> int:
+    """The goal whose builds the histogram shows.
+
+    When every build reaches the same figure for the chosen goal (a
+    filter that never peaks reads 0.0 dB in all of them), its histogram
+    is one bar and says nothing.  The first goal whose builds differ is
+    drawn in its place; if none differ, the choice stands.
+    """
+    def spread(index: int) -> float:
+        column = values[:, index]
+        column = column[np.isfinite(column) & known]
+        return float(np.ptp(column)) if len(column) else 0.0
+
+    if spread(goal) >= least:
+        return goal
+    for index in range(values.shape[1]):
+        if spread(index) >= least:
+            return index
+    return goal
+
+
 def _tabular(widget: QtWidgets.QWidget) -> None:
     """Digits of equal width, so figures in a column line up."""
     font = widget.font()
@@ -2639,6 +2661,7 @@ class DesignLabPanel(QtWidgets.QWidget):
 
         goal = self._goal_index if 0 <= self._goal_index < len(
             specs) else 0
+        goal = _goal_with_spread(rate.specs.values, rate.specs.known, goal)
 
         def panel(one, title=''):
             values = one.specs.values[:, goal]
